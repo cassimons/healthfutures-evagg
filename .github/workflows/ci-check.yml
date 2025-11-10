@@ -17,21 +17,19 @@ jobs:
     steps:
     - uses: actions/checkout@v2
 
+    - name: Install uv
+      uses: astral-sh/setup-uv@v7
+      with:
+        enable-cache: true
+        cache-dependency-glob: |
+          **/uv.lock
+          **/pyproject.toml
+
+    - name: Sync dependencies
+      run: uv sync --locked 
+
     - name: Install make
       run: sudo apt-get update && sudo apt-get install -y make
-
-    - name: Set up Miniconda
-      uses: conda-incubator/setup-miniconda@v2
-      with:
-        auto-update-conda: true
-        python-version: '3.12'
-        environment-file: environment.yml
-        activate-environment: evagg
-        use-mamba: true
-
-    - name: Install lib with Poetry
-      shell: bash -l {0}
-      run: poetry install
 
     - name: Run make ci
       shell: bash -l {0}
